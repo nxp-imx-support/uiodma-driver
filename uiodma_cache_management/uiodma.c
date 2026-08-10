@@ -14,8 +14,6 @@
  * This driver provides DMA buffer management with non-coherent DMA mapping
  * for UIO (Userspace I/O) devices on PCI bus.
  *
- * Note: This driver does not declare any device IDs and must be manually bound:
- *   echo "1e58 0002" > /sys/bus/pci/drivers/uiodma/new_id
  */
 
 #include <linux/version.h>
@@ -27,6 +25,10 @@
 #include <linux/eventfd.h>
 
 #define DEFAULT_UIODMA_SIZE (4 * SZ_1M)
+
+#define ARA_PCI_VENDOR_ID    0x1e58
+#define ARA240_DEVICE_ID     0x0002
+#define ARA260_DEVICE_ID     0x0003
 
 struct uiodma {
   void *hostptr;
@@ -43,6 +45,12 @@ static ssize_t uiodma_dmaaddr_show(struct device *dev,
 }
 
 DEVICE_ATTR_RO(uiodma_dmaaddr);
+
+static const struct pci_device_id ara_pci_ids[] = {
+        { PCI_DEVICE(ARA_PCI_VENDOR_ID, ARA240_DEVICE_ID), },
+        { PCI_DEVICE(ARA_PCI_VENDOR_ID, ARA260_DEVICE_ID), },
+        { 0, }
+};
 
 static int uiodma_mmap(struct file *file, struct kobject *kobj,
                        const struct bin_attribute *attr, struct vm_area_struct *vma) {
@@ -230,7 +238,7 @@ static void uiodma_remove(struct pci_dev *pdev) {
 
 static struct pci_driver uiodma_driver = {
   .name = "uiodma",
-  .id_table = NULL,
+  .id_table = ara_pci_ids,
   .probe = uiodma_probe,
   .remove = uiodma_remove,
 };
