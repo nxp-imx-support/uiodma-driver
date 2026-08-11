@@ -258,3 +258,5 @@ static struct pci_driver uiodma_driver = {
 
 module_pci_driver(uiodma_driver);
 MODULE_LICENSE("GPL v2");
+MODULE_DESCRIPTION("UIO DMA driver with non-coherent DMA mapping for ARM");
+MODULE_VERSION("1.0.1");
