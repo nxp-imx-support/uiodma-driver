@@ -16,18 +16,18 @@
  *
  */
 
-#include <linux/version.h>
 #include <linux/device.h>
+#include <linux/eventfd.h>
 #include <linux/module.h>
 #include <linux/pci.h>
 #include <linux/sysfs.h>
-#include <linux/eventfd.h>
+#include <linux/version.h>
 
 #define DEFAULT_UIODMA_SIZE (4 * SZ_1M)
 
-#define ARA_PCI_VENDOR_ID    0x1e58
-#define ARA240_DEVICE_ID     0x0002
-#define ARA260_DEVICE_ID     0x0003
+#define ARA_PCI_VENDOR_ID 0x1e58
+#define ARA240_DEVICE_ID 0x0002
+#define ARA260_DEVICE_ID 0x0003
 
 struct uiodma {
   void *hostptr;
@@ -46,13 +46,19 @@ static ssize_t uiodma_dmaaddr_show(struct device *dev,
 DEVICE_ATTR_RO(uiodma_dmaaddr);
 
 static const struct pci_device_id ara_pci_ids[] = {
-        { PCI_DEVICE(ARA_PCI_VENDOR_ID, ARA240_DEVICE_ID), },
-        { PCI_DEVICE(ARA_PCI_VENDOR_ID, ARA260_DEVICE_ID), },
-        { 0, }
-};
+    {
+        PCI_DEVICE(ARA_PCI_VENDOR_ID, ARA240_DEVICE_ID),
+    },
+    {
+        PCI_DEVICE(ARA_PCI_VENDOR_ID, ARA260_DEVICE_ID),
+    },
+    {
+        0,
+    }};
 
 static int uiodma_mmap(struct file *file, struct kobject *kobj,
-                       const struct bin_attribute *attr, struct vm_area_struct *vma) {
+                       const struct bin_attribute *attr,
+                       struct vm_area_struct *vma) {
   struct pci_dev *pdev = to_pci_dev(kobj_to_dev(kobj));
   struct uiodma *uiodma = pci_get_drvdata(pdev);
 
@@ -60,8 +66,9 @@ static int uiodma_mmap(struct file *file, struct kobject *kobj,
                            vma->vm_end - vma->vm_start);
 }
 
-ssize_t uiodma_write(struct file *file, struct kobject *kobj, const struct bin_attribute *attr,
-                     char *buf, loff_t offset, size_t size) {
+ssize_t uiodma_write(struct file *file, struct kobject *kobj,
+                     const struct bin_attribute *attr, char *buf, loff_t offset,
+                     size_t size) {
   struct pci_dev *pdev = to_pci_dev(kobj_to_dev(kobj));
   struct uiodma *uiodma = pci_get_drvdata(pdev);
   int eventfd_fd = *((int *)buf);
@@ -70,18 +77,19 @@ ssize_t uiodma_write(struct file *file, struct kobject *kobj, const struct bin_a
 }
 
 static const struct attribute *uiodma_attrs[] = {
-  &dev_attr_uiodma_dmaaddr.attr,
-  NULL,
+    &dev_attr_uiodma_dmaaddr.attr,
+    NULL,
 };
 
 static const struct bin_attribute uiodma_bin_attr = {
-  .attr = {
-    .name = "uiodma",
-    .mode = 0600,
-  },
-  .size = DEFAULT_UIODMA_SIZE,
-  .mmap = uiodma_mmap,
-  .write = uiodma_write};
+    .attr =
+        {
+            .name = "uiodma",
+            .mode = 0600,
+        },
+    .size = DEFAULT_UIODMA_SIZE,
+    .mmap = uiodma_mmap,
+    .write = uiodma_write};
 
 // TODO: sriduth - make it proper, some logs etc..
 static irqreturn_t uiodma_btm_irq_handler(int irq, void *pdata) {
@@ -127,10 +135,9 @@ static int uiodma_probe(struct pci_dev *pdev, const struct pci_device_id *id) {
     return -ENOMEM;
   }
 
-  ret = request_threaded_irq(pdev->irq,
-                             uiodma_top_irq_handler,
-                             uiodma_btm_irq_handler,
-                             IRQF_SHARED, "uiodma_efd_irq", uiodma);
+  ret = request_threaded_irq(pdev->irq, uiodma_top_irq_handler,
+                             uiodma_btm_irq_handler, IRQF_SHARED,
+                             "uiodma_efd_irq", uiodma);
 
   if (ret) {
     dev_err(&pdev->dev, "could not alloc irq=%d\n", ret);
@@ -165,8 +172,8 @@ static void uiodma_remove(struct pci_dev *pdev) {
 
   sysfs_remove_files(&pdev->dev.kobj, uiodma_attrs);
   sysfs_remove_bin_file(&pdev->dev.kobj, &uiodma_bin_attr);
-  dma_free_coherent(&pdev->dev, DEFAULT_UIODMA_SIZE,
-                    uiodma->hostptr, uiodma->dmaaddr);
+  dma_free_coherent(&pdev->dev, DEFAULT_UIODMA_SIZE, uiodma->hostptr,
+                    uiodma->dmaaddr);
   kfree(uiodma);
   pci_clear_master(pdev);
   pci_free_irq_vectors(pdev);
@@ -175,10 +182,10 @@ static void uiodma_remove(struct pci_dev *pdev) {
 }
 
 static struct pci_driver uiodma_driver = {
-  .name = "uiodma",
-  .id_table = ara_pci_ids,
-  .probe = uiodma_probe,
-  .remove = uiodma_remove,
+    .name = "uiodma",
+    .id_table = ara_pci_ids,
+    .probe = uiodma_probe,
+    .remove = uiodma_remove,
 };
 
 module_pci_driver(uiodma_driver);
