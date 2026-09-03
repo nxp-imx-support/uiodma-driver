@@ -97,32 +97,11 @@ make KERNEL_SRC=<path-to-kernel-source>
 
 ## Installation
 
-### For x86 Platforms
-
 #### Load the module manually:
 
 ```bash
 sudo insmod uiodma/uiodma.ko
 ```
-
-### For NXP i.MX Platforms (Runtime SDK Integration)
-
-#### ⚠️ **Critical**: SDK Integration Path
-
-When using uiodma with **rt-sdk-ara2** (Ara240 Runtime SDK) on i.MX devices, the module **must** be placed at:
-
-```
-/usr/share/rt-sdk-ara240/driver/uiodma.ko
-```
-
-#### Step 1: Deploy to SDK path
-
-```bash
-scp uiodma_cache_management/uiodma.ko root@<i.mx_ip_addr>:/usr/share/rt-sdk-ara240/driver/
-```
-
->  **Note**: Modifying this path will require an update to the Ara240 SDK configuration.
-
 ---
 ## ⚖️ License
 
