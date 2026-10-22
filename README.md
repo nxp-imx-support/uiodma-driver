@@ -1,112 +1,46 @@
-<div align="center">
-
-# UIO DMA Driver for Ara240 DNPU
-
-[![License badge](https://img.shields.io/badge/License-GPL--2.0--only-blue)](./LICENSE)
-[![Kernel badge](https://img.shields.io/badge/Type-Out--of--tree_Kernel_Module-green)]()
-[![Platform badge](https://img.shields.io/badge/Platform-x86_|_ARM-orange)]()
-
-</div>
-
-Linux kernel driver providing userspace I/O (UIO) access to DMA-capable memory regions.
-
----
+# UIODMA Driver
 
 ## Overview
 
-The UIO DMA driver is an out-of-tree Linux kernel module that enables userspace applications to allocate and manage DMA (Direct Memory Access) buffers through the UIO (Userspace I/O) framework. This allows zero-copy data transfers between hardware devices and userspace applications.
+The UIODMA driver is a Linux PCIe driver that provides a UIO-based user-space DMA programming model for ARA devices. It consolidates the previously separate UIODMA implementations into one codebase, with the goal of maintaining a consistent user-space interface on x86 and ARM64 hosts.
 
-### DMA Buffer Management for NPU
+## Features
 
-The UIO DMA driver enables:
-- Zero-copy data transfer to the Ara240 NPU
-- Efficient input tensor allocation
-- Direct memory access for inference results
-- Reduced latency for AI/ML pipelines
----
+- Unified UIODMA codebase for x86 and ARM64 platforms.
+- Existing application-facing sysfs ABI and DMA-buffer mapping.
+- PCIe MSI-based HIF notifications delivered to user space through an eventfd registered by the application.
+- Support for coherent DMA buffers and streaming DMA mappings.
+- PCI device support for ARA240 (1e58:0002) and ARA260 (1e58:0003).
 
-## Architecture
+## DMA Buffer Modes
 
-This repository contains **two versions** of the driver:
+The buffer backend depends on the selected source revision:
 
-### 1. `uiodma/` - Standard x86 Version
+buffer_mode=auto       # ARM64 -> streaming; all other architectures -> coherent
 
-- **Platform**: x86/x86_64 architectures
-- **Cache Model**: Cache-coherent systems
-- **Use Case**: Standard PC/server platforms with hardware cache coherency
+buffer_mode=coherent   # Force coherent DMA buffers
 
-### 2️. `uiodma_cache_management/` - NXP i.MX Version 
+buffer_mode=streaming  # Force streaming DMA buffers
 
-- **Platform**: ARM-based NXP i.MX SoCs (i.MX 8M Plus, i.MX 95, etc.)
-- **Cache Model**: Implements explicit cache management operations
-- **Use Case**: Embedded ARM platforms requiring manual cache synchronization
- 
-**Features**:
-  - Manual cache flush/invalidate operations
-  - Proper handling of non-coherent DMA
-  - Optimized for ARM memory subsystems
+## Build and Load
 
-> 💡 **Important**: Always use `uiodma_cache_management/` for NXP i.MX devices to ensure data coherency between the CPU and DMA operations.
+Prerequisites:
 
----
+- Linux kernel headers for the running kernel
+- GCC and build tools required for kernel module compilation
 
-##  Prerequisites
+Build using the Makefile delivered with the driver and kernel headers for the running target kernel. A conventional out-of-tree kernel module build, if that Makefile supports it, is:
 
-### Build Requirements
+make -C /lib/modules/$(uname -r)/build M="$PWD" modules
+sudo insmod ./uiodma.ko
 
-- Linux kernel headers matching your running kernel
-- GCC compiler
-- Make build system
-- Root/sudo privileges for module installation
+or use modprobe after installing the module:
+sudo modprobe uiodma
 
-#### Install kernel headers (example for Debian/Ubuntu-based systems):
+If the selected source implements buffer_mode, an example is:
 
-```bash
-sudo apt-get update
-sudo apt-get install linux-headers-$(uname -r)
-```
+bash
+sudo modprobe uiodma buffer_mode=auto
 
-#### For NXP i.MX Yocto builds:
-
-Ensure kernel headers are available in your BSP. The kernel version must match your target device (e.g., 6.18.20-2.0.0 for recent i.MX releases).
-
----
-
-## Build Instructions
-
-### For x86 Platforms
-
-```bash
-cd uiodma/
-make clean
-make
-```
-
-### For NXP i.MX Platforms (ARM)
-
-#### Cross-compilation on host PC
-
-```bash
-source <toolchain-path>/environment-setup-armv8-2a-poky-linux
-cd uiodma_cache_management/
-make clean
-make KERNEL_SRC=<path-to-kernel-source>
-```
->  **Note**: The kernel specified by KERNEL_SRC must be built beforehand.
----
-
-## Installation
-
-#### Load the module manually:
-
-```bash
-sudo insmod uiodma/uiodma.ko
-```
----
-## ⚖️ License
-
-This driver is licensed under **GPL-2.0-only**.
-
----
-
-**Note**: This is an out-of-tree kernel module. It is not part of the mainline Linux kernel and must be maintained separately for each kernel version.
+## Version
+1.0.0
