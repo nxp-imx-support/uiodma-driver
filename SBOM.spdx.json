@@ -2,23 +2,23 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "spdxVersion": "SPDX-2.3",
   "creationInfo": {
-    "created": "2026-08-25T03:50:38Z",
+    "created": "2026-11-15T12:56:07Z",
     "creators": [
       "Organization: NXP"
     ],
     "licenseListVersion": "3.28"
   },
-  "name": "uiodma-driver-lf-6.18.37-2.1.0",
+  "name": "uiodma-driver-lf-6.18.54-2.2.0",
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://nxp.com/spdx/aa6d10b0-06da-4a9e-9bc7-d9a2e240c8c6",
+  "documentNamespace": "https://nxp.com/spdx/a360bf46-808c-4d5c-a705-ae41880cd0f7",
   "packages": [
     {
-      "SPDXID": "SPDXRef-package-aa6d10b0-06da-4a9e-9bc7-d9a2e240c8c6",
+      "SPDXID": "SPDXRef-package-a360bf46-808c-4d5c-a705-ae41880cd0f7",
       "name": "uiodma-driver",
-      "versionInfo": "lf-6.18.37-2.1.0",
+      "versionInfo": "lf-6.18.54-2.2.0",
       "licenseConcluded": "GPL-2.0-only",
       "licenseDeclared": "GPL-2.0-only",
-      "downloadLocation": "https://github.com/nxp-imx-support/uiodma-driver -b lf-6.18.37-2.1.0",
+      "downloadLocation": "https://github.com/nxp-imx-support/uiodma-driver -b lf-6.18.54-2.2.0",
       "originator": "Organization: NXP",
       "supplier": "NOASSERTION",
       "externalRefs": [],
@@ -29,7 +29,7 @@
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-package-aa6d10b0-06da-4a9e-9bc7-d9a2e240c8c6"
+      "relatedSpdxElement": "SPDXRef-package-a360bf46-808c-4d5c-a705-ae41880cd0f7"
     }
   ]
 }
